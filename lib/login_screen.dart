@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:school2ai/app_user.dart';
 import 'package:school2ai/home_screen.dart';
+import 'package:school2ai/main.dart';
 import 'package:school2ai/mytextfield.dart';
 import 'package:school2ai/register_screen.dart';
 
@@ -19,17 +21,56 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _isLoading = false;
   bool _obscurePassword = true;
+Future<void> _login() async {
+  if (!_formKey.currentState!.validate()) return;
 
-  void _login() async {
-    if (!_formKey.currentState!.validate()) return;
+  setState(() => _isLoading = true);
 
-    setState(() => _isLoading = true);
+  try {
+    final mobile = _mobileController.text.trim();
+    final password = _passwordController.text.trim();
 
-    await Future.delayed(const Duration(seconds: 2));
+    AppUser? user;
 
-    setState(() => _isLoading = false);
-    Navigator.push(context, MaterialPageRoute(builder: (_)=>HomeScreen()));
+    for (final u in boxUser.values) {
+      if (u.mobileNumber == mobile && u.password == password) {
+        user = u;
+        break;
+      }
+    }
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid mobile number or password')),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Login successful')),
+    );
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HomeScreen(user: user!),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Login failed: $e')),
+    );
+  } finally {
+    if (mounted) {
+      setState(() => _isLoading = false);
+    }
   }
+}
+
 
   @override
   void dispose() {
@@ -43,12 +84,13 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding:  EdgeInsets.symmetric(horizontal: 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+             
                 RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
@@ -89,10 +131,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: _mobileController,
                   keyboardType: TextInputType.phone,
                   style: GoogleFonts.aBeeZee(),
-                  decoration:  InputDecoration(
+                  decoration: InputDecoration(
                     labelText: "Mobile Number",
                     prefixIcon: Icon(Icons.phone),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -110,13 +154,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 MyTextField(
                   controller: _passwordController,
                   label: 'Password',
-                  
+
                   obscureText: _obscurePassword,
                   style: GoogleFonts.aBeeZee(),
                   decoration: InputDecoration(
                     labelText: "Password",
                     prefixIcon: Icon(Icons.lock),
-                    border:  OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
@@ -199,7 +245,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: GoogleFonts.aBeeZee(fontWeight: FontWeight.w500),
                   ),
                 ),
-               
               ],
             ),
           ),

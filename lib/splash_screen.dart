@@ -11,27 +11,31 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
- void changeScreen(BuildContext context) {
-  Future.delayed(const Duration(seconds: 2), () {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
-  });
-}
-@override
-void initState() {
-  super.initState();
-  changeScreen(context);
-}
+  void changeScreen() {
+    Future.delayed(const Duration(seconds: 2), () {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    changeScreen();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
         child: Column(
-          mainAxisAlignment: .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset('assets/gini.png', scale: 2),
+
+            const SizedBox(height: 16),
+
             Animate(
               effects: [
                 FadeEffect(duration: 400.ms, curve: Curves.easeOut),
@@ -63,13 +67,17 @@ void initState() {
                       child: ShaderMask(
                         shaderCallback: (bounds) {
                           return const LinearGradient(
-                            colors: [Color(0xFE7952F1), Color(0xFFCC50BD)],
+                            colors: [
+                              Color(0xFE7952F1),
+                              Color(0xFFCC50BD),
+                            ],
                           ).createShader(bounds);
                         },
                         child: Text(
                           "2AI",
                           style: GoogleFonts.aBeeZee(
-                            textStyle: Theme.of(context).textTheme.displayLarge,
+                            textStyle:
+                                Theme.of(context).textTheme.displayLarge,
                             color: Colors.white,
                           ),
                         ),
@@ -79,18 +87,24 @@ void initState() {
                 ),
               ),
             ),
+
+            const SizedBox(height: 24),
+
             ShaderMask(
               shaderCallback: (bounds) {
                 return const LinearGradient(
-                  colors: [Color(0xFE7952F1), Color(0xFFCC50BD)],
+                  colors: [
+                    Color(0xFE7952F1),
+                    Color(0xFFCC50BD),
+                  ],
                 ).createShader(bounds);
               },
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: const CircularProgressIndicator(
-                  year2023: false,
                   strokeWidth: 4,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               ),
             ),

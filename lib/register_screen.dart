@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:school2ai/app_user.dart';
+
+import 'package:school2ai/main.dart';
 import 'package:school2ai/mytextfield.dart';
+
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -21,16 +25,58 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String _gender = 'Male';
   bool _obscurePassword = true;
   bool _isLoading = false;
+Future<void> _register() async {
+  if (!_formKey.currentState!.validate()) return;
 
-  void _register() async {
-    if (!_formKey.currentState!.validate()) return;
+  setState(() => _isLoading = true);
 
-    setState(() => _isLoading = true);
+  try {
+    final email = _emailController.text.trim();
+    final mobile = _mobileController.text.trim();
 
-    await Future.delayed(const Duration(seconds: 2));
+    final alreadyExists = boxUser.values.any(
+      (user) => user.email == email || user.mobileNumber == mobile,
+    );
 
-    setState(() => _isLoading = false);
+    if (alreadyExists) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('User already exists')),
+      );
+      return;
+    }
+
+    final user = AppUser(
+      uid: DateTime.now().millisecondsSinceEpoch.toString(),
+      userName: _nameController.text.trim(),
+      mobileNumber: mobile,
+      email: email,
+      userClass: _classController.text.trim(),
+      gender: _gender,
+      password: _passwordController.text.trim(), 
+    );
+
+    await boxUser.put(user.uid, user);
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Registration successful')),
+    );
+
+    Navigator.pop(context);
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Registration failed: $e')),
+    );
+  } finally {
+    if (mounted) {
+      setState(() => _isLoading = false);
+    }
   }
+}
+
 
   @override
   void dispose() {
@@ -139,10 +185,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 DropdownButtonFormField<String>(
                   value: _gender,
-                  decoration:  InputDecoration(
+                  decoration: InputDecoration(
                     labelText: "Gender",
                     prefixIcon: Icon(Icons.person_outline),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
                   ),
                   items: const [
                     DropdownMenuItem(value: 'Male', child: Text('Male')),
@@ -163,7 +211,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   decoration: InputDecoration(
                     labelText: "Password",
                     prefixIcon: const Icon(Icons.lock),
-                    border:  OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
@@ -246,5 +296,4 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
-
 }
